@@ -1,0 +1,20 @@
+name: libra
+on:
+  pull_request:
+    paths: ["models/**.sql"]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: KooEric/de-arsenal@v1.0.3
+        with:
+          sql: models/orders.sql
+          key: o_orderkey
+          database: warehouse.duckdb
+          fail-on: dup_keys>0
