@@ -1,0 +1,28 @@
+name: libra (Databricks)
+on:
+  pull_request:
+    paths: ["models/dbx/**.sql"]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_SERVER_HOSTNAME: ${{ secrets.DATABRICKS_SERVER_HOSTNAME }}
+      DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # A fork's pull request gets no secrets, and neither does a repository that has not set them.
+      - if: env.DATABRICKS_TOKEN == ''
+        run: echo "::notice::Databricks secrets are not available to this run, so libra did not run."
+      - if: env.DATABRICKS_TOKEN != ''
+        uses: Meerkatia/de-arsenal@v1.5.2
+        with:
+          sql: models/dbx/orders.sql
+          key: o_orderkey
+          engine: databricks
+          fail-on: dup_keys>0
